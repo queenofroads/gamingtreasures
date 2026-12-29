@@ -1,0 +1,382 @@
+.minesweeper {
+  /* What stands above the board on screen: the site's name and the bar. */
+  --above: 8.4rem;
+  --rows: 9;
+  --cols: 9;
+  --rim: 7px;
+  /* Under the field: the controls, or how the game ended. */
+  --below: 4.6rem;
+  --room: calc(100svh - var(--above) - 1rem);
+  /* Tall enough to show every row, and never too small to tap. */
+  --least: 30px;
+  --tall: clamp(var(--least), (var(--room) - var(--below) - var(--track, 0px) - 2 * var(--rim) - 0.75rem) / var(--rows), 3.4rem);
+  --cell: min(var(--tall), (100cqw - 2 * var(--edge) - 2 * var(--rim)) / var(--cols));
+  --board-width: calc(var(--cols) * var(--cell) + 2 * var(--rim));
+}
+/* Before the script runs, the page puts the size on the document: see minesweeper.astro. */
+.minesweeper.medium,
+:root[data-size='medium'] .minesweeper:not(.on) {
+  --rows: 16;
+  --cols: 16;
+}
+.minesweeper.large,
+:root[data-size='large'] .minesweeper:not(.on) {
+  --rows: 16;
+  --cols: 30;
+}
+
+.minesweeper .board {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: var(--room);
+  padding: 0.25rem var(--edge) 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+}
+.sheet {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--rim);
+  border-radius: 11px;
+  background: #ebd5a6;
+  box-shadow: 0 5px 0 #a98a52, 0 16px 26px rgb(4 26 32 / 0.45);
+}
+.sheet[data-mode='flag'] {
+  background: repeating-linear-gradient(-45deg, #e8604c 0 9px, #ebd5a6 9px 18px);
+}
+.pan {
+  overflow: auto hidden;
+  max-width: 100%;
+  border-radius: 5px;
+  background: #ebd5a6;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pan::-webkit-scrollbar {
+  display: none;
+}
+.cells {
+  width: calc(var(--cols) * var(--cell));
+  height: calc(var(--rows) * var(--cell));
+}
+.row {
+  display: flex;
+}
+
+.cell {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--cell);
+  height: var(--cell);
+  scroll-margin-inline: calc(1.5 * var(--cell));
+  font: 400 calc(var(--cell) * 0.64) / 1 var(--display);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cell[data-look='shut'],
+.cell[data-look='flag'] {
+  border: calc(var(--cell) * 0.1) solid;
+  border-color: #cdebdd #4f9786 #4f9786 #cdebdd;
+  border-radius: calc(var(--cell) * 0.14);
+  background: var(--seaglass);
+  background-clip: border-box;
+  box-shadow: inset 0 0 0 0.5px rgb(11 42 49 / 0.1);
+}
+/* The same tile as .cell, repeated, until the game is on the table. */
+.cells.blank {
+  background: conic-gradient(from -45deg, #cdebdd 0 90deg, #4f9786 0 270deg, #cdebdd 0) 0 0 / var(--cell) var(--cell);
+}
+.cells.blank::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--seaglass) 0 0) calc(var(--cell) * 0.1) calc(var(--cell) * 0.1) / var(--cell) var(--cell);
+  mask:
+    linear-gradient(90deg, #000 80%, transparent 0) calc(var(--cell) * 0.1) 0 / var(--cell) 100%,
+    linear-gradient(#000 80%, transparent 0) 0 calc(var(--cell) * 0.1) / 100% var(--cell);
+  mask-composite: intersect;
+}
+.cell[data-look='open'],
+.cell[data-look='mine'],
+.cell[data-look='boom'],
+.cell[data-look='wrong'] {
+  border: solid #d3b981;
+  border-width: 0 1px 1px 0;
+  background: var(--sand);
+  line-height: calc(var(--cell) * 0.98);
+}
+.cell[data-look='open']:not([data-near]) {
+  cursor: default;
+}
+.cell[data-look='boom'] {
+  background: var(--coral);
+}
+.cell svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cell[data-look='flag'] svg,
+.cell[data-look='wrong'] svg {
+  transform: scale(1.22);
+}
+@media (hover: hover) {
+  .board[data-result='playing'] .cell[data-look='shut']:hover {
+    background: #a9dac9;
+  }
+}
+.cell:focus-visible {
+  position: relative;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 6px var(--gold);
+}
+
+/* The shapes of the figures tell them apart. The colours only help. */
+.cell[data-near='1'] { color: #1c6a73; }
+.cell[data-near='2'] { color: #b83d31; }
+.cell[data-near='3'] { color: #835005; }
+.cell[data-near='4'] { color: #433a8c; }
+.cell[data-near='5'] { color: #8a1f4b; }
+.cell[data-near='6'] { color: #2d6a35; }
+.cell[data-near='7'] { color: var(--ink); }
+.cell[data-near='8'] { color: #6b3e1f; }
+
+/* Which part of a panning field is on screen */
+.track {
+  display: none;
+  position: relative;
+  width: min(100%, 14rem);
+  height: 6px;
+  margin-top: 13px;
+  border-radius: 3px;
+  background: rgb(140 199 181 / 0.35);
+}
+.track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  left: calc(var(--from, 0.3) * 100%);
+  width: calc(var(--shown, 0.4) * 100%);
+  border-radius: 3px;
+  background: var(--gold);
+}
+
+.controls {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.25rem 0 0.5rem;
+}
+.left {
+  display: grid;
+  align-content: center;
+  min-width: 6rem;
+  margin: 0;
+  padding: 0 0.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.left small {
+  color: var(--mist);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.left strong {
+  min-height: 1.6rem;
+  color: var(--gold);
+  font: 400 1.5rem/1.6rem var(--display);
+}
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #06222a;
+}
+.switch label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 6.6rem;
+  min-height: 48px;
+  padding-right: 0.5rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+.switch svg {
+  width: 34px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--seaglass);
+}
+.switch label:has(:checked) {
+  background: var(--gold);
+  box-shadow: inset 0 -4px 0 var(--gold-edge);
+  color: var(--ink);
+}
+.switch label:has(:focus-visible) {
+  outline: 3px solid var(--sand);
+  outline-offset: 2px;
+}
+
+/* A lost game keeps its field, so its end stands in a low strip beneath. */
+.minesweeper:has([data-result='lost']) {
+  --below: 9.5rem;
+}
+.board[data-result='lost'] .cell {
+  cursor: default;
+}
+.board[data-result='lost'] .end {
+  gap: 1.5rem;
+  height: 8.6rem;
+}
+.board[data-result='lost'] .chest {
+  width: 8.5rem;
+}
+.board[data-result='lost'] .end h2 {
+  font-size: 1.75rem;
+}
+.board[data-result='lost'] .end p {
+  max-width: none;
+  margin: 0.2rem 0 0.7rem;
+}
+.board[data-result='lost'] .end .button {
+  min-height: 46px;
+}
+.board[data-result='won'] {
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 57rem) {
+  .minesweeper {
+    --track: 1.35rem;
+  }
+}
+@media (max-width: 40rem) {
+  .minesweeper {
+    --above: 7.2rem;
+    --below: 4.4rem;
+    --rim: 5px;
+    --room: calc(100svh - var(--above));
+  }
+  .controls {
+    justify-content: space-between;
+    gap: 0.3rem;
+    width: 100%;
+    background: linear-gradient(transparent, #0f414a 0.4rem);
+  }
+  .left {
+    min-width: 0;
+    padding: 0;
+  }
+  .switch label {
+    min-width: 4.95rem;
+    padding-right: 0.3rem;
+  }
+  .minesweeper:has([data-result='lost']) {
+    --below: 13.4rem;
+    --least: 24px;
+  }
+  .board[data-result='lost'] .end {
+    gap: 0.2rem;
+    height: 11.9rem;
+  }
+  .board[data-result='lost'] .end p {
+    margin: 0.1rem 0 0.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .board[data-result='lost'] .chest {
+    width: 3.6rem;
+  }
+  .board[data-result='lost'] .end h2 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Where whole rows would be too small to tap, the field pans sideways inside its frame. */
+@container (max-width: 31rem) {
+  .minesweeper.medium .board,
+  :root[data-size='medium'] .minesweeper:not(.on) .board {
+    --cell: min(var(--tall), 2.75rem);
+  }
+  .minesweeper.medium .pan {
+    touch-action: pan-x pinch-zoom;
+  }
+  .minesweeper.medium .track,
+  :root[data-size='medium'] .minesweeper:not(.on) .track {
+    display: block;
+  }
+  /* Nothing is left to tap once it is lost, so all of it can be shown at once. */
+  .minesweeper.medium .board[data-result='lost'] {
+    --cell: calc((100cqw - 2 * var(--edge) - 2 * var(--rim)) / var(--cols));
+  }
+  .minesweeper.medium .board[data-result='lost'] .track {
+    display: none;
+  }
+}
+@container (max-width: 56rem) {
+  .minesweeper.large .board,
+  :root[data-size='large'] .minesweeper:not(.on) .board {
+    --cell: min(var(--tall), 2.75rem);
+  }
+  .minesweeper.large .pan {
+    touch-action: pan-x pinch-zoom;
+  }
+  .minesweeper.large .track,
+  :root[data-size='large'] .minesweeper:not(.on) .track {
+    display: block;
+  }
+}
+/* A screen too low for the whole field must still scroll the page. */
+@media (max-height: 34rem) {
+  .minesweeper .pan {
+    touch-action: manipulation !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-result='playing'] .cell[data-look='flag'] svg {
+    animation: flag-in 0.16s ease-out;
+  }
+  .cell[data-look='boom'] svg {
+    animation: boom 0.45s ease-out;
+  }
+}
+@keyframes flag-in {
+  from {
+    transform: translateY(-30%) scale(1.5);
+  }
+}
+@keyframes boom {
+  0% {
+    transform: scale(0.4);
+  }
+  45% {
+    transform: scale(1.7);
+  }
+}

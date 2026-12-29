@@ -1,0 +1,38 @@
+---
+import ChestMark from './ChestMark.astro';
+import CoffeeLink from './CoffeeLink.astro';
+---
+
+<footer>
+  <div>
+    <ChestMark />
+    <p><strong>Gaming Treasure</strong><br />Free to play. No ads. No sign-up.</p>
+    <a href="/#games">See the games</a>
+    <CoffeeLink place="footer" />
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--lagoon-deep);
+  }
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: 2rem var(--gutter);
+  }
+  p {
+    margin: 0 auto 0 0;
+  }
+  strong {
+    font: 1.1rem/1.4 var(--display);
+  }
+  a {
+    padding-block: 0.6rem;
+    color: var(--gold);
+  }
+</style>

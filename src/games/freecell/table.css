@@ -1,0 +1,112 @@
+.freecell {
+  /* What stands above the table on screen: the site's name and the bar. */
+  --above: 8.4rem;
+  --gap: 1rem;
+  /* Kept free under the columns for Finish and for what the game has to say. */
+  --line: 2.75rem;
+  /*
+   * The table is sized from the screen: eight columns across, and short enough
+   * that even the longest column there can be closes up to fit below the bar.
+   */
+  --card-width: max(2.4rem, min((100cqw - 2 * var(--edge) - 8 * var(--gap)) / 8, 10.8svh, 7.2rem));
+  --row-gap: calc(var(--card-width) * 0.2);
+  /*
+   * Height left for the columns, never less than a long run needs to stay readable. On a tall
+   * narrow screen it stops at what the longest column takes, so what stands under it stays near.
+   */
+  --room: clamp(
+    var(--card-height) * 3,
+    100svh - var(--above) - var(--card-height) - var(--row-gap) - var(--line) - 1.5rem,
+    var(--card-height) * 6.5
+  );
+  --board-width: calc(8 * var(--card-width) + 8 * var(--gap));
+}
+
+/* Eight columns, with an empty track of no width between the cells and the foundations. */
+.freecell .board {
+  display: grid;
+  grid-template-columns: repeat(4, var(--card-width)) 0 repeat(4, var(--card-width));
+  grid-template-rows: var(--card-height) minmax(var(--room), auto) auto;
+  gap: var(--row-gap) var(--gap);
+  justify-content: center;
+  padding: 0.75rem var(--edge) 0.25rem;
+}
+.freecell .board > .pile {
+  grid-row: 1;
+}
+.freecell .board > .column {
+  grid-row: 2;
+}
+.freecell .end {
+  grid-row: 2;
+}
+
+/* Cards on a foundation are only a place to put others. */
+.freecell [data-pile^='foundation'] button.card {
+  cursor: pointer;
+}
+.freecell [data-pile^='foundation'] .place:has(> button) {
+  touch-action: manipulation;
+}
+
+/* Column steps shrink together once a column would run off the screen. */
+.freecell .column {
+  --up-step: clamp(
+    var(--card-height) * var(--least),
+    (var(--room) - var(--card-height)) / max(var(--up) - 1, 1),
+    var(--card-height) * var(--most)
+  );
+  --least: 0.155;
+  --most: 0.27;
+  min-height: calc((var(--up) - 1) * var(--up-step) + var(--card-height));
+}
+
+.freecell .under {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: var(--line);
+  /* The space above it is already there, at the foot of the columns' room. */
+  margin-top: calc(-1 * var(--row-gap));
+}
+.freecell .under p {
+  margin: 0;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+/* Or its gap would push what is beside it off centre. */
+.freecell .words:empty {
+  display: none;
+}
+.freecell .stuck {
+  padding: 0.25rem 0.9rem;
+  border-radius: 10px;
+  background: var(--sand);
+  color: var(--ink);
+}
+.freecell .finish {
+  flex: none;
+  min-width: 9rem;
+  min-height: 0;
+  height: 2.4rem;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .freecell {
+    --above: 7.3rem;
+    --gap: 3px;
+  }
+}
+
+/* The small card faces need a deeper strip to show their rank. */
+@media (max-width: 40rem), (max-height: 34rem) {
+  .freecell .column {
+    --least: 0.3;
+    --most: 0.42;
+  }
+}

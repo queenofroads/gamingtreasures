@@ -1,0 +1,54 @@
+.dialog {
+  color-scheme: light;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sand);
+  color: var(--ink);
+  box-shadow: 0 8px 0 #06222a, 0 24px 60px rgb(4 26 32 / 0.6);
+}
+.dialog::backdrop {
+  background: rgb(4 26 32 / 0.65);
+}
+.dialog-body {
+  padding: 1.5rem;
+}
+.dialog h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+.dialog :focus-visible {
+  outline-color: var(--ink);
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.dialog .button {
+  flex: 1 1 auto;
+  min-height: 50px;
+  padding-inline: 1.1rem;
+  font-size: 1.0625rem;
+}
+.dialog .button.plain {
+  border-color: var(--ink);
+  background: none;
+  color: var(--ink);
+}
+.dialog .button.plain:hover {
+  background: #ecd8ae;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog {
+    animation: dialog-rise 0.18s ease-out;
+  }
+}
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

@@ -1,0 +1,73 @@
+---
+import { SCENE } from '../games/hangman/scene';
+import Table from '../games/hangman/Table';
+import Base from '../layouts/Base.astro';
+import { MARKS } from '../table/marks';
+import TableArt from '../table/TableArt.astro';
+import '../table/guide.css';
+---
+
+<Base
+  title="Hangman: play free online | Gaming Treasure"
+  description="Play Hangman free in your browser with a raft instead of a gallows. Guess the word one letter at a time before six misses sink it. No ads and no sign-up."
+>
+  <TableArt more={MARKS + SCENE} />
+  <noscript><p class="no-script">Hangman needs JavaScript. Turn it on in your browser to play.</p></noscript>
+  <Table client:load />
+
+  <div class="guide">
+    <section aria-labelledby="rules">
+      <h2 id="rules">How to play</h2>
+      <p>
+        A word or a short phrase is hidden, with one card for each letter. Find every letter before
+        the raft sinks.
+      </p>
+      <ul>
+        <li>The line above the cards tells you what kind of word it is, such as a bird or something on board.</li>
+        <li>Guess a letter. If it is in the word, it turns up everywhere it belongs.</li>
+        <li>If it is not, that is a miss and the raft takes on water. The sixth miss sinks it.</li>
+        <li>In a phrase, the gaps between words are shown from the start.</li>
+      </ul>
+      <h3>Choosing letters</h3>
+      <p>
+        Tap the letters on the screen or type them on a keyboard. A letter with a coin is in the word.
+        A letter that is crossed out is not.
+      </p>
+    </section>
+
+    <section aria-labelledby="tips">
+      <h2 id="tips">Which letter first?</h2>
+      <p>
+        Start with the vowels. Nearly every word here has an E, A or O, and seeing where they fall tells
+        you a lot about the rest.
+      </p>
+      <p>Then try R, S, T, L and N. Keep J, Q, X and Z until the cards point to them.</p>
+      <p>Let the kind of word help. A bird with four letters leaves you only a handful of choices.</p>
+    </section>
+
+    <section class="questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <h3>Where is the hanged man?</h3>
+        <p>
+          We left him out. The rules are the ones you know, but here a sailor is on a leaky raft. If it
+          goes under, the sailor swims ashore in a life ring.
+        </p>
+      </div>
+      <div>
+        <h3>Are the words fine for children?</h3>
+        <p>
+          Yes. They are everyday words about the sea, animals, weather, food and treasure, chosen for all
+          ages.
+        </p>
+      </div>
+      <div>
+        <h3>Will I get the same word twice?</h3>
+        <p>
+          Not until you have played all of them. This browser remembers which words you have had. Clearing
+          its data starts the list again.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>

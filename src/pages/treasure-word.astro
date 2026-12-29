@@ -1,0 +1,90 @@
+---
+import { GROUND } from '../games/treasure-word/ground';
+import Table from '../games/treasure-word/Table';
+import Base from '../layouts/Base.astro';
+import { MARKS } from '../table/marks';
+import TableArt from '../table/TableArt.astro';
+import '../table/guide.css';
+
+const sample = (letter: string, mark: 'coin' | 'compass' | 'none', i: number) => {
+  const [card, ink] = mark === 'none' ? ['fill="#33434A" stroke="#72868A" stroke-width="2"', '#DFE9E4'] : ['fill="url(#g-card)"', '#0B2A31'];
+  return `<g transform="translate(${30 + i * 52} 34)"><rect x="-21" y="-25" width="42" height="50" rx="6" ${card}/><text y="7" text-anchor="middle" font-size="29" fill="${ink}">${letter}</text><use href="#mark-${mark}" transform="translate(0 28) scale(.62)" color="#DFE9E4"/></g>`;
+};
+// The hidden word here is PLANET.
+const example = [
+  sample('P', 'coin', 0),
+  sample('E', 'compass', 1),
+  sample('N', 'compass', 2),
+  sample('C', 'none', 3),
+  sample('I', 'none', 4),
+  sample('L', 'compass', 5),
+].join('');
+---
+
+<Base
+  title="Treasure Word: a free daily word game | Gaming Treasure"
+  description="Dig for a new six-letter word every day. Seven tries, the same word for everyone, and a result you can share without giving it away. Free, with no ads."
+>
+  <TableArt more={MARKS + GROUND} />
+  <noscript><p class="no-script">Treasure Word needs JavaScript. Turn it on in your browser to play.</p></noscript>
+  <Table client:load />
+
+  <div class="guide">
+    <section aria-labelledby="rules">
+      <h2 id="rules">How to play</h2>
+      <p>One six-letter word is buried each day. You have seven digs to find it.</p>
+      <ul>
+        <li>Type any six-letter word and press Dig. Each letter comes up with a mark.</li>
+        <li>A coin means the letter is in the word and in the right place.</li>
+        <li>A compass means the letter is in the word, but somewhere else.</li>
+        <li>A dot on a dark card means the letter is not in the word, or not as many times as you used it.</li>
+        <li>A word we don't know is handed back and costs you nothing.</li>
+      </ul>
+      <h3>With a keyboard</h3>
+      <p>Type the letters, press Backspace to rub one out and Enter to dig.</p>
+    </section>
+
+    <section aria-labelledby="example">
+      <h2 id="example">An example</h2>
+      <svg class="example" viewBox="0 0 320 80" role="img" aria-label="The word pencil: P has a coin. E, N and L have a compass. C and I have a dot." set:html={example} />
+      <p>
+        Somebody digs with “pencil”. The P is in its place. The E, N and L belong somewhere else, and
+        there is no C or I. The buried word was “planet”.
+      </p>
+    </section>
+
+    <section class="questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <h3>When does the next word come?</h3>
+        <p>
+          At midnight where you are. Everyone gets the same word on the same date. A word you haven't
+          finished by then is gone, and counts as a game you played but didn't win.
+        </p>
+      </div>
+      <div>
+        <h3>Does sharing give the word away?</h3>
+        <p>
+          No. Share copies the date, how many digs you took and the marks, with none of the letters.
+          Paste it wherever you like.
+        </p>
+      </div>
+      <div>
+        <h3>Why was my word handed back?</h3>
+        <p>
+          Our list has thousands of six-letter English words, but it leaves out names and rude words. If
+          yours isn't on it, you keep the dig and can try another.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .example {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    margin-bottom: 1rem;
+  }
+</style>

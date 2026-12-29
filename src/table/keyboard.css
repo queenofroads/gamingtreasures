@@ -1,0 +1,86 @@
+/* A game may set --key-height. Keys touch, so that no tap falls between two of them. */
+.keyboard {
+  display: grid;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+.key-row {
+  display: flex;
+  justify-content: center;
+}
+.key {
+  flex: 0 0 10%;
+  height: var(--key-height, 3rem);
+  padding: 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.key > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  height: 100%;
+  border-radius: 8px;
+  background: #2a6b75;
+  box-shadow: inset 0 -3px 0 #174c55;
+  color: #fff6df;
+  font: 700 1.1875rem/1 var(--body);
+}
+.key:hover > span {
+  background: #2d707a;
+}
+.key:active > span {
+  transform: translateY(2px);
+}
+.key:focus-visible {
+  z-index: 1;
+  outline-offset: -1px;
+}
+/* A letter that is in the word becomes a card with its mark. */
+.key[data-mark='coin'] > span,
+.key[data-mark='compass'] > span {
+  background: linear-gradient(135deg, #fffcf3, #f3e5c8);
+  box-shadow: inset 0 -3px 0 #cdb68c;
+  color: var(--ink);
+}
+.key .mark {
+  width: 17px;
+  height: 17px;
+}
+/* One that is not leaves an empty, crossed-out place. */
+.key[data-mark='none'] > span {
+  border: 1.5px dashed #5e8d92;
+  background: linear-gradient(to top right, transparent 48%, #6d999b 48% 52%, transparent 52%);
+  box-shadow: none;
+  color: #c3dbd5;
+  font-weight: 400;
+}
+.key[aria-disabled='true'] {
+  cursor: default;
+}
+.key[aria-disabled='true']:active > span {
+  transform: none;
+}
+@media (min-width: 40.01rem) {
+  .key {
+    padding: 3px;
+  }
+  .key > span {
+    font-size: 1.375rem;
+  }
+  .key .mark {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (forced-colors: active) {
+  .key > span {
+    border: 1px solid;
+  }
+}

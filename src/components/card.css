@@ -1,0 +1,52 @@
+/* A card fills its place: the table sets --card-width on an element around it. */
+.card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--card-width) * 0.09);
+  background: none;
+  box-shadow: 0 1px 3px rgb(4 26 32 / 0.55);
+  -webkit-tap-highlight-color: transparent;
+}
+button.card {
+  cursor: grab;
+}
+.card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.card-small {
+  display: none;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--sand);
+  outline-offset: 2px;
+}
+
+/*
+ * Below about 75 pixels a card, on a narrow table or a phone held sideways,
+ * the bigger rank and simpler picture take over.
+ */
+@container (max-width: 35rem) {
+  .card-full {
+    display: none;
+  }
+  .card-small {
+    display: inline;
+  }
+}
+@media (max-height: 34rem) {
+  .card-full {
+    display: none;
+  }
+  .card-small {
+    display: inline;
+  }
+}

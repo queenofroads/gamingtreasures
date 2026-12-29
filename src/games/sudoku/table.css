@@ -1,0 +1,264 @@
+.sudoku {
+  /* What stands above the board on screen: the site's name and the bar. */
+  --above: 8.4rem;
+  --rim: 9px;
+  --room: calc(100svh - var(--above) - 1rem);
+  --cell: clamp(2.6rem, (var(--room) - 2 * var(--rim) - 1rem) / 9, 4.4rem);
+  --pad: 16.5rem;
+  /* The bar's words line up with the grid and the pad. */
+  --board-width: calc(9 * var(--cell) + 2 * var(--rim) + 6px + 2.5rem + var(--pad));
+}
+.sudoku .board {
+  display: grid;
+  grid-template-columns: auto var(--pad);
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  min-height: var(--room);
+  padding: 0.25rem var(--edge) 0;
+}
+.sudoku .sheet {
+  padding: var(--rim);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fffcf3, #f3e5c8);
+  box-shadow: 0 6px 0 #b79f6d, 0 18px 28px rgb(4 26 32 / 0.45);
+}
+.sudoku .cells {
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+}
+.sudoku .row {
+  display: flex;
+}
+
+.sudoku .cell {
+  --tint: transparent;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border: solid #8fa89f;
+  border-width: 0 1px 1px 0;
+  background: linear-gradient(var(--tint) 0 0) #fffcf3;
+  color: #0f5f8c;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sudoku .cell:last-child {
+  border-right: 0;
+}
+.sudoku .row:last-child .cell {
+  border-bottom: 0;
+}
+.sudoku .cell:nth-child(3n):not(:last-child) {
+  border-right: 3px solid var(--ink);
+}
+.sudoku .row:nth-child(3n):not(:last-child) .cell {
+  border-bottom: 3px solid var(--ink);
+}
+/* The puzzle's own numbers are printed heavily on a darker square; the player's are written lightly on a clear one. */
+.sudoku .cell b {
+  font: 400 calc(var(--cell) * 0.68) / 1 var(--body);
+}
+.sudoku .cell[data-given] {
+  background-color: #efe0bf;
+  color: var(--ink);
+}
+.sudoku .cell[data-given] b {
+  font: 400 calc(var(--cell) * 0.62) / 1 var(--display);
+}
+.sudoku .cell[data-tint='near'] {
+  --tint: rgb(140 199 181 / 0.34);
+}
+.sudoku .cell[data-tint='same'] {
+  --tint: rgb(242 182 50 / 0.45);
+  box-shadow: inset 0 0 0 2px #a8690a;
+}
+.sudoku .cell[data-tint='picked'] {
+  --tint: #f7cf6e;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.sudoku .cell:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--ink);
+  outline-offset: 0;
+  border-radius: 0;
+}
+/* A torn corner and a wavy line, so that a clash shows without its colour. */
+.sudoku .cell[data-clash]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: solid transparent;
+  border-width: 0 calc(var(--cell) * 0.32) calc(var(--cell) * 0.32) 0;
+  border-right-color: #c9402e;
+}
+.sudoku .cell[data-clash] b {
+  text-decoration: underline wavy #c9402e 2px;
+  text-underline-offset: 0.12em;
+}
+.sudoku .cell:has(i) {
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: calc(var(--cell) * 0.05);
+}
+.sudoku .cell i {
+  color: #22525c;
+  font: 700 max(calc(var(--cell) * 0.27), 11px) / 1 var(--body);
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.pad .level {
+  grid-column: span 6;
+}
+.key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--sand);
+  box-shadow: 0 4px 0 #b79f6d;
+  color: var(--ink);
+  font: 700 1.0625rem/1 var(--body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.key:hover {
+  background: #fff6df;
+}
+.key:active {
+  box-shadow: 0 1px 0 #b79f6d;
+  transform: translateY(3px);
+}
+.key svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.key.notes,
+.key.erase {
+  grid-column: span 6;
+}
+.key.notes {
+  border: 2px solid rgb(140 199 181 / 0.5);
+  background: rgb(6 34 42 / 0.35);
+  box-shadow: none;
+  color: var(--sand);
+}
+.key.notes[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: var(--gold);
+  box-shadow: 0 4px 0 var(--gold-edge);
+  color: var(--ink);
+}
+.digit {
+  flex-direction: column;
+  gap: 0.2rem;
+  grid-column: span 2;
+  min-height: 4.6rem;
+}
+.digit b {
+  font: 400 1.9rem/1 var(--display);
+}
+.digit small {
+  min-height: 0.875rem;
+  color: #4b5a55;
+  font: 400 0.875rem/1 var(--body);
+}
+.digit[data-done] {
+  background: #1c5560;
+  box-shadow: none;
+  color: var(--mist);
+}
+.digit[data-done] svg {
+  width: 18px;
+  height: 0.875rem;
+  stroke: var(--gold);
+  stroke-width: 4;
+}
+.key[aria-disabled='true']:not(.notes) {
+  background: #b9b397;
+  box-shadow: none;
+  color: #21383b;
+  cursor: default;
+  transform: none;
+}
+.key[aria-disabled='true'] small {
+  color: #21383b;
+}
+.digit[data-done][aria-disabled='true'] {
+  background: #1c5560;
+  color: var(--mist);
+}
+
+@media (min-width: 40.01rem) {
+  .board[data-result='won'] {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The pad goes under the grid, all of it in reach of a thumb. */
+@media (max-width: 52rem) {
+  .sudoku {
+    --above: 7.2rem;
+    --rim: 4px;
+    --room: calc(100svh - var(--above));
+    --cell: min((100cqw - 2 * var(--edge) - 2 * var(--rim) - 6px) / 9, 4rem);
+    --under: calc(var(--room) - 9 * var(--cell) - 3.5rem);
+  }
+  .sudoku .board {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-evenly;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+  .pad {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 8px 6px;
+    width: 100%;
+    max-width: 36rem;
+    padding-bottom: 0.5rem;
+  }
+  .pad .level,
+  .key.notes {
+    grid-column: span 5;
+    min-height: 48px;
+  }
+  .digit,
+  .key.erase {
+    grid-column: span 2;
+    min-height: clamp(48px, (var(--under) - 48px - 16px) / 2, 4.4rem);
+  }
+  .key.erase {
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sudoku .cell:not([data-given]) b {
+    animation: written 0.14s ease-out;
+  }
+}
+@keyframes written {
+  from {
+    opacity: 0.2;
+    transform: scale(1.35);
+  }
+}

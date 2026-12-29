@@ -1,0 +1,67 @@
+---
+/** Where Stripe sends a visitor afterwards. Nobody links here, and search engines must never list it. */
+import { goldenBack } from '../art/shapes';
+import MapScene from '../components/MapScene.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Thank you: Gaming Treasure" description="A thank you from Gaming Treasure.">
+  <section class="voyage">
+    <div class="voyage-words">
+      <h1>Thank you!</h1>
+      <p>
+        That was kind of you.
+        {/* Shown only once it is true. */}
+        <span id="ready" hidden>{' '}Your Golden Chest card back is ready on this device.</span>
+      </p>
+      {/* Shown with that sentence. The viewBox leaves room for the card's shadow. */}
+      <div class="gift" aria-hidden="true" hidden>
+        <svg viewBox="-50 -70 106 146" set:html={goldenBack({ x: 0, y: 0 })} />
+      </div>
+      <div class="voyage-actions">
+        <a class="button gold" id="on" href="/#games">Pick a game</a>
+      </div>
+    </div>
+    <div class="voyage-map"><MapScene /></div>
+  </section>
+</Base>
+
+<script>
+  import { GAMES } from '../games/catalog';
+  import { isStored, savedSlugs, setSetting } from '../lib/storage';
+
+  // This says nothing about money: anyone can open the page.
+  setSetting('golden-chest', true);
+  setSetting('coffee-at', Date.now());
+  const stored = isStored('golden-chest', true);
+  for (const part of document.querySelectorAll<HTMLElement>('#ready, .gift')) part.hidden = !stored;
+
+  const last = savedSlugs().find((slug) => GAMES.some((game) => game.slug === slug && game.ready));
+  if (last) {
+    const link = document.querySelector<HTMLAnchorElement>('#on')!;
+    link.href = `/${last}`;
+    link.textContent = 'Back to your game';
+  }
+</script>
+
+<style>
+  /* A shorter line, so that the words stop before the trail begins. */
+  .voyage-words p {
+    max-width: 29rem;
+  }
+  .gift {
+    width: 90px;
+    margin: -0.4rem 0 1.6rem 0.4rem;
+    rotate: -7deg;
+  }
+  .gift svg {
+    display: block;
+    width: 100%;
+  }
+  /* A phone has less height to spare. */
+  @media (max-width: 40rem) {
+    .gift {
+      margin: -0.3rem 0 1rem 0.4rem;
+    }
+  }
+</style>

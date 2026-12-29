@@ -1,0 +1,157 @@
+---
+/** The popup the header and footer buttons open. Base.astro leaves it out until the setup is filled in. */
+import { COFFEE } from '../lib/site';
+import './dialog.css';
+
+const { name, photo, story, links } = COFFEE!;
+const choices = [
+  ['Espresso', '€3', links.espresso],
+  ['Cappuccino', '€5', links.cappuccino],
+  ['Coffee and cake', '€10', links.cake],
+  ['Choose your own amount', '', links.other],
+] as const;
+---
+
+<dialog class="dialog popup" aria-labelledby="popup-title">
+  <div class="dialog-body">
+    <form method="dialog">
+      <button class="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+    <div class="who">
+      <img src={photo} alt={name} width="72" height="72" />
+      <h2 id="popup-title">{name} makes Gaming Treasure</h2>
+    </div>
+    {story.map((paragraph) => <p>{paragraph}</p>)}
+    <p>
+      The games are free, and they stay free. If one of them made your day a little better, a coffee is a
+      lovely way to say so.
+    </p>
+    <ul role="list">
+      {
+        choices.map(([label, amount, href]) => (
+          <li>
+            {/* The same tab: a game in progress is already saved. */}
+            <a class:list={['button', 'plain', { own: !amount }]} href={href} referrerpolicy="strict-origin">
+              <span>{label}</span> {amount && <span>{amount}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="small">Every coffee comes with the Golden Chest card back.<br />You pay once, on Stripe's secure page.</p>
+  </div>
+</dialog>
+{/* Without scripts the buttons could open nothing. */}
+<noscript><style is:inline>[data-coffee-open] { display: none !important; }</style></noscript>
+
+<script>
+  const popup = document.querySelector<HTMLDialogElement>('dialog.popup')!;
+  let opener: HTMLElement;
+  for (const button of document.querySelectorAll<HTMLElement>('[data-coffee-open]')) {
+    button.addEventListener('click', () => {
+      opener = button;
+      // Keeps the room of a scrollbar that takes some, so nothing shifts sideways when it goes.
+      const root = document.documentElement;
+      root.style.scrollbarGutter = innerWidth > root.clientWidth ? 'stable' : '';
+      popup.showModal();
+    });
+  }
+  // A press outside lands on the dialog itself, which its body otherwise covers.
+  popup.addEventListener('click', (event) => event.target === popup && popup.close());
+  // Safari does not focus a button that is clicked, so the dialog cannot give the focus back itself.
+  popup.addEventListener('close', () => opener.focus({ preventScroll: true }));
+</script>
+
+<style>
+  .popup {
+    overscroll-behavior: contain;
+  }
+  /* The page behind must not move. */
+  :global(html:has(.popup[open])) {
+    overflow: hidden;
+  }
+  form {
+    float: right;
+    margin: -0.75rem -0.75rem 0 0.25rem;
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: #ecd8ae;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  img {
+    flex: none;
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+    background: var(--lagoon);
+    object-fit: cover;
+  }
+  h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .dialog-body > .who h2 {
+    margin: 0;
+  }
+  p {
+    margin: 0.9rem 0 0;
+    overflow-wrap: break-word;
+  }
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  ul .button {
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+  }
+  ul .own {
+    justify-content: center;
+  }
+  .small {
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+  /* On a phone the heading needs the width, and the whole popup should fit the screen. */
+  @media (max-width: 26rem) {
+    .popup .dialog-body {
+      padding: 1.25rem;
+    }
+    form {
+      margin: -0.75rem -0.75rem 0 0;
+    }
+    .who {
+      gap: 0.7rem;
+    }
+    img {
+      width: 56px;
+      height: 56px;
+    }
+    .dialog-body > .who h2 {
+      font-size: 1.25rem;
+    }
+  }
+</style>

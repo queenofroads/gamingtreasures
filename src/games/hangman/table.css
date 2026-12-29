@@ -1,0 +1,192 @@
+.hangman {
+  /* What stands above the board on screen: the site's name and the bar. */
+  --above: 8.4rem;
+  --board-width: min(72rem, 100cqw - 2 * var(--edge));
+}
+.hangman .board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  width: var(--board-width);
+  height: clamp(27rem, 100svh - var(--above) - 2rem, 42rem);
+  margin: 0.25rem auto 1.75rem;
+}
+.raft {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 2px solid rgb(140 199 181 / 0.35);
+  border-radius: 18px;
+  background: linear-gradient(#0a3440, #17606a 62%);
+}
+.sinking {
+  transform: rotate(-5deg);
+  transform-origin: 160px 160px;
+}
+.raft[data-misses='1'] .sinking {
+  transform: translateY(11px) rotate(-3deg);
+}
+.raft[data-misses='2'] .sinking {
+  transform: translateY(20px) rotate(-7deg);
+}
+.raft[data-misses='3'] .sinking {
+  transform: translateY(30px) rotate(-3deg);
+}
+.raft[data-misses='4'] .sinking {
+  transform: translateY(40px) rotate(-9deg);
+}
+.raft[data-misses='5'] .sinking {
+  transform: translateY(51px) rotate(-13deg);
+}
+.raft[data-misses='6'] .sinking {
+  transform: translateY(100px) rotate(-19deg);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1rem, 3.5svh, 2.25rem);
+  min-width: 0;
+}
+.clue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  line-height: 1.2;
+}
+.clue p {
+  margin: 0;
+}
+.category {
+  font: 1.625rem/1.15 var(--display);
+}
+.left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rings {
+  display: flex;
+  gap: 2px;
+}
+.rings svg {
+  width: 22px;
+  height: 22px;
+}
+.rings [data-gone] {
+  opacity: 0.22;
+  transform: scale(0.6);
+}
+
+/* Always two lines high, so that a long phrase does not move the keys. */
+.word {
+  --letter: min(2.9rem, (100cqw - 2 * var(--edge) - 30px) / 11);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px calc(var(--letter) * 0.55);
+  min-height: calc(var(--letter) * 2.5 + 10px);
+}
+.part {
+  display: flex;
+  gap: 3px;
+}
+.letter {
+  display: grid;
+  place-items: center;
+  width: var(--letter);
+  height: calc(var(--letter) * 1.25);
+  border-radius: 6px;
+  background: linear-gradient(135deg, #fffcf3, #f3e5c8);
+  box-shadow: 0 3px 0 #06222a;
+  color: var(--ink);
+  font: calc(var(--letter) * 0.72) / 1 var(--display);
+}
+.letter[data-up='false']::after {
+  content: '';
+  width: 52%;
+  height: 4px;
+  margin-top: 45%;
+  border-radius: 2px;
+  background: var(--coral);
+}
+/* The letters that were never found */
+.letter[data-up='missed'] {
+  border: 2px dashed #ffb3a4;
+  background: #0a3039;
+  box-shadow: none;
+  color: #ffc9be;
+}
+.hangman .keyboard {
+  --key-height: clamp(3rem, 7.4svh, 4rem);
+}
+.hangman .end {
+  grid-column: auto;
+  gap: 1.25rem;
+}
+.hangman .chest {
+  width: 13rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sinking {
+    transition: transform 0.7s cubic-bezier(0.4, 1.5, 0.6, 1);
+  }
+  .rings svg {
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .letter[data-up='true'] {
+    animation: letter-up 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .swimmer {
+    animation: swim-in 0.7s 0.25s ease-out backwards;
+  }
+}
+@keyframes letter-up {
+  from {
+    transform: translateY(8px) scale(0.85);
+  }
+}
+@keyframes swim-in {
+  from {
+    opacity: 0;
+    transform: translate(-60px, 24px);
+  }
+}
+
+@media (max-width: 56rem) and (orientation: portrait), (max-width: 40rem) {
+  .hangman {
+    --above: 7.3rem;
+    --board-width: min(36rem, 100cqw - 2 * var(--edge));
+  }
+  .hangman .board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(7rem, 1fr) auto;
+    gap: 0.75rem;
+    height: max(30rem, 100svh - var(--above) - 0.75rem);
+    margin: 0 auto 0.75rem;
+  }
+  .side {
+    justify-content: flex-end;
+    gap: 0.7rem;
+  }
+  .category {
+    font-size: 1.25rem;
+  }
+  .rings,
+  .hangman .chest {
+    display: none;
+  }
+  .hangman .keyboard {
+    --key-height: 3.25rem;
+  }
+  .hangman .end {
+    min-height: 9.75rem;
+  }
+}

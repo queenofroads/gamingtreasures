@@ -1,0 +1,58 @@
+/* What stands under the board on a game's page: how to play, options and questions. */
+.no-script {
+  margin: 0;
+  padding: 5.5rem var(--gutter) 0;
+}
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 3rem clamp(2rem, 6vw, 5rem);
+  max-width: 66rem;
+  margin-inline: auto;
+  padding: 3.5rem var(--gutter) 4.5rem;
+}
+.guide h2 {
+  scroll-margin-top: 1.5rem;
+}
+.guide h3 {
+  margin: 1.6rem 0 0.3rem;
+  font: 700 1.125rem/1.4 var(--body);
+}
+.guide p {
+  max-width: 38rem;
+  margin: 0 0 0.8rem;
+}
+.guide ul {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 38rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.guide li::marker {
+  color: var(--gold);
+}
+.questions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 4vw, 3rem);
+}
+.questions h2 {
+  grid-column: 1 / -1;
+}
+.questions h3 {
+  margin-top: 0;
+}
+@media (max-width: 52rem) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 2.25rem 3rem;
+  }
+  .questions {
+    display: block;
+  }
+  .questions div {
+    margin-bottom: 1.4rem;
+  }
+}

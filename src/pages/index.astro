@@ -1,0 +1,113 @@
+---
+import { GROUND_DEFS } from '../art/games';
+import GameBrowser from '../components/GameBrowser';
+import GameTile from '../components/GameTile.astro';
+import MapScene from '../components/MapScene.astro';
+import { GAMES } from '../games/catalog';
+import Base from '../layouts/Base.astro';
+
+const readySlugs = GAMES.filter((game) => game.ready).map((game) => game.slug);
+---
+
+<Base
+  title="Gaming Treasure: free card, board and puzzle games"
+  description="Free card, board and puzzle games to play in your browser. No ads and no sign-up."
+>
+  <section class="voyage">
+    <div class="voyage-words">
+      <h1>Dig up a good game.</h1>
+      <p>Free to play. No ads. No sign-up.</p>
+      <div class="voyage-actions">
+        <a class="button gold" href="/solitaire">Play Solitaire</a>
+        <a class="button plain" id="surprise" href="/solitaire">Surprise me</a>
+      </div>
+    </div>
+    <div class="voyage-map"><MapScene /></div>
+  </section>
+
+  <div class="scale" aria-hidden="true"></div>
+
+  <!-- Holds the place of Continue playing until the script fills it, so nothing jumps. -->
+  <script is:inline define:vars={{ readySlugs }}>
+    // Must agree with savedSlugs() in src/lib/storage.ts, which skips damaged and finished saves.
+    const isSaved = (slug) => {
+      try {
+        const save = JSON.parse(localStorage.getItem(`gt:game:${slug}`));
+        return (
+          typeof save === 'object' &&
+          save !== null &&
+          typeof save.version === 'number' &&
+          typeof save.savedAt === 'number' &&
+          'data' in save &&
+          save.finished !== true
+        );
+      } catch {
+        return false;
+      }
+    };
+    if (readySlugs.some(isSaved)) document.documentElement.dataset.saved = '';
+  </script>
+  <noscript><style>.finder { display: none !important; }</style></noscript>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs set:html={GROUND_DEFS} />
+  </svg>
+  <div class="games" id="games">
+    <GameBrowser client:load>
+      <ul class="tiles" role="list" aria-label="Games">
+        {GAMES.map((game) => <GameTile game={game} />)}
+      </ul>
+    </GameBrowser>
+  </div>
+</Base>
+
+<script>
+  import { GAMES } from '../games/catalog';
+
+  const ready = GAMES.filter((game) => game.ready);
+  // A link, so it still opens a game without this script.
+  document.querySelector<HTMLAnchorElement>('#surprise')!.addEventListener('click', (event) => {
+    const pick = ready[Math.floor(Math.random() * ready.length)]!;
+    (event.currentTarget as HTMLAnchorElement).href = `/${pick.slug}`;
+  });
+</script>
+
+<style>
+  /* The scale bar that edges a printed chart */
+  .scale {
+    height: 11px;
+    border-block: 2px solid var(--sand);
+    background: repeating-linear-gradient(90deg, var(--sand) 0 64px, var(--lagoon-deep) 64px 128px);
+  }
+  .games {
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: 2.5rem var(--gutter) 4.5rem;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.4rem 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 60rem) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .scale {
+      background-size: 64px 100%;
+      background-image: linear-gradient(90deg, var(--sand) 50%, var(--lagoon-deep) 50%);
+    }
+    .games {
+      padding-block: 1.75rem 3rem;
+    }
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.8rem 1rem;
+    }
+  }
+</style>

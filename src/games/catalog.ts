@@ -1,0 +1,130 @@
+import type { Category, GameInfo } from './types';
+
+export const GAMES: GameInfo[] = [
+  {
+    slug: 'solitaire',
+    name: 'Solitaire',
+    category: 'cards',
+    players: '1 player',
+    aliases: ['klondike', 'patience'],
+    blurb: 'Klondike, drawing one card or three.',
+    ready: true,
+  },
+  {
+    slug: 'freecell',
+    name: 'FreeCell',
+    category: 'cards',
+    players: '1 player',
+    aliases: ['free cell'],
+    blurb: 'Every card face up, with four cells to juggle them.',
+    ready: true,
+  },
+  {
+    slug: 'spades',
+    name: 'Spades',
+    category: 'cards',
+    players: 'You + 3 bots',
+    aliases: [],
+    blurb: 'Bid with your partner, then take your tricks.',
+    ready: false,
+  },
+  {
+    slug: 'hearts',
+    name: 'Hearts',
+    category: 'cards',
+    players: 'You + 3 bots',
+    aliases: [],
+    blurb: 'Dodge the hearts and the queen of spades.',
+    ready: false,
+  },
+  {
+    slug: 'crazy-eights',
+    name: 'Crazy Eights',
+    category: 'cards',
+    players: 'You + 1 to 3 bots',
+    aliases: ['crazy 8s'],
+    blurb: 'Empty your hand first. Eights are wild.',
+    ready: true,
+  },
+  {
+    slug: 'checkers',
+    name: 'Checkers',
+    category: 'board',
+    players: 'Bot or same device',
+    aliases: ['draughts'],
+    blurb: 'Jump every piece you can and crown your kings.',
+    ready: false,
+  },
+  {
+    slug: 'chinese-checkers',
+    name: 'Chinese Checkers',
+    category: 'board',
+    players: 'Bots or same device',
+    aliases: ['chinese chequers', 'star checkers'],
+    blurb: 'Hop your pieces across the star.',
+    ready: false,
+  },
+  {
+    slug: 'chess',
+    name: 'Chess',
+    category: 'board',
+    players: 'Bot or same device',
+    aliases: [],
+    blurb: 'Corner the king.',
+    ready: false,
+  },
+  {
+    slug: 'four-in-a-row',
+    name: 'Four in a Row',
+    category: 'board',
+    players: 'Bot or same device',
+    aliases: ['4 in a row'],
+    blurb: 'Drop your discs and line up four.',
+    ready: false,
+  },
+  {
+    slug: 'minesweeper',
+    name: 'Minesweeper',
+    category: 'puzzles',
+    players: '1 player',
+    aliases: ['mines'],
+    blurb: 'Clear the field without setting off a mine.',
+    ready: true,
+  },
+  {
+    slug: 'sudoku',
+    name: 'Sudoku',
+    category: 'puzzles',
+    players: '1 player',
+    aliases: ['number puzzle'],
+    blurb: 'Fill the grid so no row, column or box repeats a number.',
+    ready: true,
+  },
+  {
+    slug: 'hangman',
+    name: 'Hangman',
+    category: 'puzzles',
+    players: '1 player',
+    aliases: [],
+    blurb: 'Guess the word before the raft sinks.',
+    ready: true,
+  },
+  {
+    slug: 'treasure-word',
+    name: 'Treasure Word',
+    category: 'puzzles',
+    players: '1 player',
+    aliases: ['daily word', 'word of the day'],
+    blurb: 'One six-letter word a day, in seven tries.',
+    ready: true,
+  },
+];
+
+export function searchGames(query: string, category: Category | 'all'): GameInfo[] {
+  const needle = query.trim().toLowerCase();
+  return GAMES.filter(
+    (game) =>
+      (category === 'all' || game.category === category) &&
+      [game.name, ...game.aliases].some((term) => term.toLowerCase().includes(needle)),
+  );
+}

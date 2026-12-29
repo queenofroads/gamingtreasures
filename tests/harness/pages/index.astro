@@ -1,0 +1,11 @@
+---
+import Base from '../../../src/layouts/Base.astro';
+import TableArt from '../../../src/table/TableArt.astro';
+import Coins from '../Coins';
+---
+
+<Base title="Coins" description="Only for tests.">
+  <TableArt />
+  <Coins client:load />
+  <h2 id="rules">Rules</h2>
+</Base>

@@ -1,0 +1,184 @@
+---
+import { CHEST_BODY, CHEST_DEFS, CHEST_INSIDE, CHEST_LID, CHEST_TREASURE } from '../art/chest';
+import { contour, MAP_HEIGHT, MAP_WIDTH } from '../art/map';
+
+interface Props {
+  /** The 404 page shows the same chart with the chest gone. */
+  found?: boolean;
+}
+const { found = true } = Astro.props;
+
+const sea = [
+  [0.05, '#10424B'],
+  [0.13, '#144D56'],
+  [0.24, '#1B5C64'],
+  [0.37, '#2A7075'],
+] as const;
+const land = [
+  [0.5, '#F0D9A6', 6],
+  [0.57, '#6FB29F', 4],
+  [0.7, '#8CC7B5', 7],
+  [0.86, '#A9DACA', 7],
+] as const;
+
+const TRAIL =
+  'M690 628C770 640 800 560 790 470S770 280 850 230S1010 150 1050 250S960 400 930 480S960 610 1040 585S1080 512 1117 505';
+
+const palm = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cx="16" cy="3" rx="22" ry="6" fill="#06222A" opacity=".28"/>
+  <path d="M-4 2C0-20 0-36 8-54L13-52C8-34 7-16 6 2Z" fill="#9A6420"/>
+  <path d="M10-54C-4-74-24-70-32-54C-20-60-6-58 10-54Z" fill="#1F7068"/>
+  <path d="M10-54C22-76 42-70 48-54C36-60 24-58 10-54Z" fill="#1F7068"/>
+  <path d="M10-54C-8-58-26-46-28-28C-18-42-6-48 10-54Z" fill="#2E8C7F"/>
+  <path d="M10-54C28-58 44-44 42-26C34-42 24-48 10-54Z" fill="#2E8C7F"/>
+  <path d="M10-54C6-78 12-86 22-90C22-76 18-64 10-54Z" fill="#46A594"/>
+  <circle cx="6" cy="-50" r="4" fill="#E8604C"/><circle cx="14" cy="-49" r="4" fill="#C9402E"/></g>`;
+
+const wave = (x: number, y: number) =>
+  `<path d="M${x} ${y}q9-9 18 0t18 0t18 0" />`;
+
+import { COFFEE } from '../lib/site';
+---
+
+<svg
+  class="map"
+  data-testid="map"
+  viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+  preserveAspectRatio="xMaxYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <radialGradient id="m-light" gradientUnits="userSpaceOnUse" cx="1370" cy="350" r="560">
+      <stop stop-color="#F2B632" stop-opacity=".42"></stop>
+      <stop offset=".45" stop-color="#F2B632" stop-opacity=".12"></stop>
+      <stop offset="1" stop-color="#F2B632" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="m-night" gradientUnits="userSpaceOnUse" cx="1300" cy="370" r="1250">
+      <stop offset=".25" stop-color="#041A24" stop-opacity="0"></stop>
+      <stop offset="1" stop-color="#041A24" stop-opacity=".62"></stop>
+    </radialGradient>
+    <linearGradient id="m-fold" x1="0" x2="1">
+      <stop stop-color="#8CC7B5" stop-opacity=".07"></stop>
+      <stop offset="1" stop-color="#06222A" stop-opacity=".16"></stop>
+    </linearGradient>
+    <Fragment set:html={CHEST_DEFS} />
+    <mask id="m-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT}>
+      <path class="reveal" d={TRAIL} pathLength="1" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"></path>
+    </mask>
+  </defs>
+
+  <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#0E3B43"></rect>
+  {sea.map(([level, fill]) => (
+    <path d={contour(level)} fill={fill} stroke="#8CC7B5" stroke-opacity=".22" stroke-width="1.5" />
+  ))}
+  <g stroke="#8CC7B5" stroke-opacity=".13" stroke-width="1.5">
+    {[200, 400, 600, 800, 1000, 1200, 1400].map((x) => <path d={`M${x} 0V${MAP_HEIGHT}`} />)}
+    {[150, 350, 550].map((y) => <path d={`M0 ${y}H${MAP_WIDTH}`} />)}
+  </g>
+  <g
+    fill="none"
+    stroke="#8CC7B5"
+    stroke-opacity=".5"
+    stroke-width="3"
+    stroke-linecap="round"
+    set:html={[wave(1090, 330), wave(840, 390), wave(1240, 640), wave(1120, 30), wave(1330, 170), wave(760, 120), wave(1400, 660)].join('')}
+  />
+
+  {land.map(([level, fill, drop]) => {
+    const d = contour(level);
+    return (
+      <>
+        <path d={d} transform={`translate(${drop * 0.6} ${drop})`} fill="#06222A" opacity=".32" />
+        <path d={d} fill={fill} />
+      </>
+    );
+  })}
+
+  <!-- Folds in the paper -->
+  {[0, 400, 800, 1200].map((x) => <rect x={x} width="400" height={MAP_HEIGHT} fill="url(#m-fold)" />)}
+  <path d={`M0 350.5H${MAP_WIDTH}`} stroke="#06222A" stroke-opacity=".25" stroke-width="2"></path>
+
+  <g set:html={[palm(905, 200, 0.95), palm(1010, 590, 0.9), palm(965, 578, 0.7), palm(1183, 98, 0.62), palm(1568, 640, 0.7)].join('')} />
+
+  <!-- Compass rose -->
+  <g class:list={["compass", { crowded: COFFEE }]} transform="translate(1524 84) scale(.78)">
+    <circle r="66" fill="none" stroke="#8CC7B5" stroke-opacity=".55" stroke-width="2"></circle>
+    <circle r="58" fill="none" stroke="#8CC7B5" stroke-opacity=".55" stroke-width="5" stroke-dasharray="11.4 11.4"></circle>
+    {[45, 135, 225, 315].map((a) => (
+      <g transform={`rotate(${a})`}><path d="M0-46L8-8L0 0Z" fill="#8CC7B5" /><path d="M0-46L-8-8L0 0Z" fill="#3F8782" /></g>
+    ))}
+    {[0, 90, 180, 270].map((a) => (
+      <g transform={`rotate(${a})`}><path d="M0-78L11-11L0 0Z" fill={a ? '#F6E7C8' : '#E8604C'} /><path d="M0-78L-11-11L0 0Z" fill={a ? '#C7AE80' : '#A93629'} /></g>
+    ))}
+    <circle r="6" fill="#F2B632"></circle>
+  </g>
+
+  <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#m-night)"></rect>
+  <rect class="light" width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#m-light)"></rect>
+
+  <g mask="url(#m-reveal)" fill="none" stroke-linecap="round" stroke-width="8" stroke-dasharray="20 19">
+    <path d={TRAIL} stroke="#06222A" stroke-opacity=".45" transform="translate(2 5)"></path>
+    <path d={TRAIL} stroke="#F2B632"></path>
+  </g>
+
+  <!-- X marks the spot -->
+  <g class="cross" transform="translate(-14 4)" fill="none" stroke-linecap="round" stroke-width="15">
+    <path d="M1163 484C1178 500 1190 512 1206 524M1206 482C1190 498 1178 510 1162 527" stroke="#06222A" stroke-opacity=".35" transform="translate(3 5)"></path>
+    <path d="M1163 484C1178 500 1190 512 1206 524M1206 482C1190 498 1178 510 1162 527" stroke="#E8604C"></path>
+  </g>
+
+  {found ? (
+    <g class="chest" transform="translate(1222 226)">
+      <ellipse cx="160" cy="110" rx="330" ry="270" fill="url(#g-glow)" opacity=".75" />
+      <path d="M4 224L215 252L293 208L312 212L224 264L10 238Z" fill="#06222A" opacity=".4" />
+      <Fragment set:html={CHEST_LID + CHEST_INSIDE + CHEST_TREASURE + CHEST_BODY} />
+    </g>
+  ) : (
+    <g transform="translate(1250 330)">
+      <path d="M-20 70C-10 20 60 6 130 10S262 40 256 84S180 140 100 136S-26 116-20 70Z" fill="#C79A55" />
+      <path d="M6 72C14 40 70 30 124 32S222 54 218 82S160 118 100 116S0 104 6 72Z" fill="#5B3417" />
+      <path d="M22 82C40 58 180 54 206 88C190 108 150 117 100 116S26 106 22 82Z" fill="#331B0C" />
+      <path d="M214 108C240 70 292 74 306 116C290 134 230 134 214 108Z" fill="#E3BC76" />
+      <path d="M262 96L232-58" stroke="#06222A" stroke-width="13" opacity=".25" stroke-linecap="round" transform="translate(9 6)" />
+      <path d="M262 96L232-58" stroke="#9A6420" stroke-width="12" stroke-linecap="round" />
+      <path d="M212-56L250-63" stroke="url(#g-coral)" stroke-width="15" stroke-linecap="round" />
+      <path d="M240 62L280 54L286 88C284 108 262 116 252 98Z" fill="#D5DED6" />
+    </g>
+  )}
+</svg>
+
+<style>
+  /* On a wide screen the coffee button lies where the compass rose would be. */
+  @media (min-width: 76.01rem) {
+    .compass.crowded {
+      display: none;
+    }
+  }
+  .map {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The one arrival moment: the trail is walked, then the chest lights up. */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      stroke-dasharray: 1;
+      animation: walk 1.7s 0.15s ease-in-out backwards;
+    }
+    .light {
+      animation: light 0.9s 1.4s ease-out backwards;
+    }
+  }
+  @keyframes walk {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes light {
+    from {
+      opacity: 0.25;
+    }
+  }
+</style>

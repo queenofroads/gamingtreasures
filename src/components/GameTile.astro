@@ -1,0 +1,91 @@
+---
+import { ART } from '../art/games';
+import type { GameInfo } from '../games/types';
+
+interface Props {
+  game: GameInfo;
+}
+const { game } = Astro.props;
+const Tag = game.ready ? 'a' : 'div';
+---
+
+<li data-slug={game.slug}>
+  <Tag class:list={['tile', { ready: game.ready }]} href={game.ready ? `/${game.slug}` : undefined}>
+    <svg viewBox="0 0 320 240" aria-hidden="true" focusable="false">
+      <g id={`art-${game.slug}`} set:html={ART[game.slug]!()} />
+    </svg>
+    <span class="name">{game.name}</span>
+    <span class="players">{game.players}</span>
+    <span class="state">{game.ready ? 'Play now' : 'Coming soon'}</span>
+  </Tag>
+</li>
+
+<style>
+  .tile {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    color: var(--sand);
+    text-decoration: none;
+  }
+  svg {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.7rem;
+    border-radius: 14px;
+    box-shadow: 0 5px 0 #06222a;
+  }
+  .name {
+    grid-column: 1 / -1;
+    font: 1.3rem/1.2 var(--display);
+  }
+  .players {
+    color: var(--mist);
+  }
+  .state {
+    color: var(--seaglass);
+  }
+  .ready .state {
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .ready svg {
+    outline: 3px dashed var(--gold);
+    outline-offset: 4px;
+  }
+  .tile:focus-visible {
+    outline-color: var(--sand);
+    outline-offset: 10px;
+  }
+  .ready:hover svg {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #06222a;
+  }
+  .ready:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ready svg {
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+  }
+  @media (max-width: 72rem) {
+    .tile {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .name {
+      font-size: 1.15rem;
+    }
+    .players,
+    .state {
+      font-size: 0.95rem;
+    }
+  }
+</style>

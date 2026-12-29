@@ -1,0 +1,70 @@
+---
+import Table from '../games/sudoku/Table';
+import Base from '../layouts/Base.astro';
+import TableArt from '../table/TableArt.astro';
+import '../table/guide.css';
+---
+
+<Base
+  title="Sudoku: free puzzles on three levels | Gaming Treasure"
+  description="Play Sudoku free in your browser. Easy, medium and hard puzzles that each have one solution, with pencil notes, undo and a saved game to come back to. No ads and no sign-up."
+>
+  <TableArt />
+  <noscript><p class="no-script">Sudoku needs JavaScript. Turn it on in your browser to play.</p></noscript>
+  <Table client:load />
+
+  <div class="guide">
+    <section aria-labelledby="rules">
+      <h2 id="rules">How to play</h2>
+      <p>
+        Fill the grid so that every row, every column and every box of nine cells holds each number from 1
+        to 9 once.
+      </p>
+      <ul>
+        <li>The heavy numbers on darker squares belong to the puzzle and can't be changed.</li>
+        <li>If a number appears twice in a row, column or box, both are marked with a red corner and a wavy line.</li>
+        <li>A number without that mark can still be in the wrong place. The game shows clashes, not the answer.</li>
+        <li>The number pad counts how many of each number are left to place, and ticks off a number when all nine are in.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="filling">
+      <h2 id="filling">Filling the grid</h2>
+      <p>
+        <strong>Tap a cell, then a number.</strong> Its row, column and box are shaded, and every cell with
+        the same number is outlined.
+      </p>
+      <p>
+        <strong>Notes</strong> are small numbers for what might still fit. Turn Notes on to write them.
+        When you place a number, it is removed from the notes in the same row, column and box.
+      </p>
+      <p>
+        <strong>On a keyboard,</strong> move with the arrow keys and type a number. N turns Notes on or off,
+        Shift and a number writes one note, Backspace erases, and Ctrl+Z or Command+Z takes back a move.
+      </p>
+    </section>
+
+    <section class="questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <h3>Does every puzzle have an answer?</h3>
+        <p>Yes, and only one. Each puzzle is checked for a single solution before you see it, so there is always a way to work it out.</p>
+      </div>
+      <div>
+        <h3>What makes a puzzle harder?</h3>
+        <p>
+          Fewer numbers to start with: 40 to 45 on easy, 32 to 36 on medium and 26 to 30 on hard. Press
+          Level or Settings to change it. In the middle of a puzzle, you can finish it first or
+          start the new level right away.
+        </p>
+      </div>
+      <div>
+        <h3>Is my puzzle saved?</h3>
+        <p>
+          Yes, after every move, in this browser on this device, notes included. Clearing your browser's
+          data or using a private window means it won't be kept.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>

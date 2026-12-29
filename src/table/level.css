@@ -1,0 +1,46 @@
+.level {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  flex: none;
+  min-width: 7rem;
+  min-height: 48px;
+  padding: 0.2rem 1.75rem 0.25rem 0.7rem;
+  border: 2px solid rgb(140 199 181 / 0.5);
+  border-radius: 12px;
+  background: rgb(6 34 42 / 0.35);
+  color: var(--sand);
+  font: 1.0625rem/1.2 var(--body);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.level:hover {
+  background: rgb(6 34 42 / 0.65);
+}
+.level small {
+  color: var(--mist);
+  font-size: 0.875rem;
+}
+.level svg {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.7rem;
+  width: 12px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dialog .level-now {
+  width: 100%;
+  margin-top: 0.9rem;
+}
+@media (max-width: 40rem) {
+  .level {
+    min-width: 6.6rem;
+    padding-left: 0.6rem;
+  }
+}

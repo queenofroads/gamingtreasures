@@ -1,0 +1,24 @@
+---
+/**
+ * The drawings a table points at by id. Every game page needs the chest, for the end of a game:
+ * `<TableArt />`. A card game adds the pack: `<TableArt cards />`.
+ */
+import { CHEST_BODY, CHEST_DEFS, CHEST_INSIDE, CHEST_LID, CHEST_SHUT, CHEST_TREASURE } from '../art/chest';
+import { DECK } from '../art/deck';
+
+interface Props {
+  cards?: boolean;
+  /** SVG of the game's own, each part with an id. */
+  more?: string;
+}
+const { cards = false, more = '' } = Astro.props;
+
+const CHEST =
+  '<ellipse id="chest-glow" cx="170" cy="90" rx="330" ry="270" fill="url(#g-glow)" opacity=".7"/>' +
+  `<g id="chest-lid">${CHEST_LID}</g><g id="chest-shut">${CHEST_SHUT}</g><g id="chest-inside">${CHEST_INSIDE}</g>` +
+  `<g id="chest-treasure">${CHEST_TREASURE}</g><g id="chest-body">${CHEST_BODY}</g>`;
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs set:html={CHEST_DEFS + (cards ? DECK : '') + more + CHEST} />
+</svg>

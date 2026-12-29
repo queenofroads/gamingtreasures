@@ -1,0 +1,127 @@
+---
+import { card } from '../art/shapes';
+import Table from '../games/freecell/Table';
+import Base from '../layouts/Base.astro';
+import TableArt from '../table/TableArt.astro';
+import '../table/guide.css';
+
+const frame =
+  '<rect x="-48.5" y="-68.5" width="97" height="137" rx="8" fill="#06222A" fill-opacity=".22" stroke="#8CC7B5" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="9 7"/>';
+const mark = (id: string, inner: string) => `<g id="${id}">${frame}${inner}</g>`;
+
+// Cells are keyholes to lock a card away, foundations wait for treasure, and bare columns are marked on the map.
+const MARKS =
+  mark(
+    'mark-cell',
+    '<path d="M-7 1A14 14 0 1 1 7 1L12 24H-12Z" fill="none" stroke="#8CC7B5" stroke-opacity=".6" stroke-width="4.5" stroke-linejoin="round"/>',
+  ) +
+  mark(
+    'mark-foundation',
+    '<g fill="none" stroke="#8CC7B5" stroke-opacity=".8" stroke-width="3.5"><circle r="26"/><circle r="18" stroke-opacity=".45"/></g><use href="#s-diamond" transform="scale(.24)" fill="#8CC7B5" fill-opacity=".8"/>',
+  ) +
+  mark(
+    'mark-column',
+    '<path d="M-15-16C-4-4 5 5 16 15M15-16C5-6-5 5-15 17" fill="none" stroke="#8CC7B5" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>',
+  );
+
+/** The four cells, each holding the card given or none. */
+const cells = (...held: ([string, Parameters<typeof card>[2]] | null)[]) =>
+  held
+    .map((what, i) => {
+      const x = 37.5 + i * 75;
+      return what
+        ? card({ x, y: 76, scale: 0.7 }, ...what)
+        : `<use href="#mark-cell" transform="translate(${x} 76) scale(.7)"/>`;
+    })
+    .join('');
+const allFree = cells(null, null, null, null);
+const twoFree = cells(['9', 'spade'], ['Q', 'heart'], null, null);
+---
+
+<Base
+  title="FreeCell: play free | Gaming Treasure"
+  description="Play FreeCell free in your browser. Every card is face up, you can undo any move as you play, and you can come back later to a saved game. No ads and no sign-up."
+>
+  <TableArt cards more={MARKS} />
+  <noscript><p class="no-script">FreeCell needs JavaScript. Turn it on in your browser to play.</p></noscript>
+  <Table client:load />
+
+  <div class="guide">
+    <section class="how" aria-labelledby="rules">
+      <h2 id="rules">How to play</h2>
+      <p>
+        Build four foundations, one for each suit, from ace up to king. Get all 52 cards there and you
+        win. Every card is face up from the start, so it's all about planning.
+      </p>
+      <ul>
+        <li>In the eight columns, place a card on one that is one higher and the other colour, such as a red 6 on a black 7.</li>
+        <li>The four cells at the top left hold one card each. Use them to get a card out of the way.</li>
+        <li>Any card can go in an empty column.</li>
+        <li>Once a card is on a foundation, it stays there.</li>
+      </ul>
+      <h3>Moving cards</h3>
+      <p>
+        Drag a card where you want it, or tap it and then tap one of the marked places. Double-tap a
+        card to send it to a foundation or, if it doesn't fit there, to a free cell. On a keyboard,
+        use Tab to reach a card, Enter or Space to pick it up and put it down, and Escape to let go.
+      </p>
+    </section>
+
+    <section class="draws" aria-labelledby="runs">
+      <h2 id="runs">How many cards can move together</h2>
+      <div>
+        <svg viewBox="0 0 300 154" aria-hidden="true" set:html={allFree} />
+        <p>With <strong>four empty cells</strong> you can move five cards in a row at once: one more than the cells you have free.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 300 154" aria-hidden="true" set:html={twoFree} />
+        <p>With <strong>two empty cells</strong> you can move three. The fuller your cells, the harder it gets, so empty them when you can.</p>
+      </div>
+      <p>Each empty column doubles the number, unless that column is where the cards are going.</p>
+    </section>
+
+    <section class="questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <h3>Is it free?</h3>
+        <p>Yes. There are no ads, nothing to download and no account to make.</p>
+      </div>
+      <div>
+        <h3>Can every deal be won?</h3>
+        <p>
+          Nearly every one. Only about one deal in 80,000 can't be solved. If you get stuck, undo a
+          few moves and try another way.
+        </p>
+      </div>
+      <div>
+        <h3>Is my game saved?</h3>
+        <p>
+          Yes, after every move, in this browser on this device. Come back later and it will be waiting.
+          It will not follow you to another device, and clearing your browser's data or using a private
+          window means it won't be kept.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .draws div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1.1rem;
+    align-items: center;
+    margin-bottom: 1.4rem;
+  }
+  .draws div p {
+    margin: 0;
+  }
+  .draws svg {
+    width: 100%;
+  }
+  @media (max-width: 40rem) {
+    .draws div {
+      grid-template-columns: 6.5rem 1fr;
+    }
+  }
+</style>

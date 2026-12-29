@@ -1,0 +1,138 @@
+---
+import { CORAL, INK, SAND } from '../art/shapes';
+import Table from '../games/minesweeper/Table';
+import Base from '../layouts/Base.astro';
+import TableArt from '../table/TableArt.astro';
+import '../table/guide.css';
+
+const FLAG = `<path d="M-12 17H12" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-4 17V-19" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-4-20L18-9L-4 2Z" fill="${CORAL}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const spikes = [0, 45, 90, 135]
+  .map((turn) => `<path d="M0-21V21" transform="rotate(${turn})" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`)
+  .join('');
+const ART =
+  `<g id="field-flag">${FLAG}</g>` +
+  `<g id="field-wrong">${FLAG}<path d="M-19-19L19 19M19-19L-19 19" stroke="${SAND}" stroke-width="8.5" stroke-linecap="round"/><path d="M-19-19L19 19M19-19L-19 19" stroke="#A32B1E" stroke-width="4.5" stroke-linecap="round"/></g>` +
+  `<g id="field-mine">${spikes}<circle r="15" fill="#14444D" stroke="${INK}" stroke-width="2"/><circle cx="-5" cy="-5" r="4" fill="${SAND}"/></g>` +
+  `<g id="field-spade" transform="rotate(38)"><path d="M0-21V6" stroke="#7A4A1C" stroke-width="5.5" stroke-linecap="round"/><path d="M-7-22H7" stroke="#7A4A1C" stroke-width="5.5" stroke-linecap="round"/><path d="M-10 1H10V11Q9 20 0 25Q-9 20-10 11Z" fill="${INK}"/></g>`;
+
+const tile = (x: number, look: string, inner = '') =>
+  `<g transform="translate(${x} 0)">${
+    look === 'shut'
+      ? '<rect width="54" height="54" rx="7" fill="#4F9786"/><path d="M0 54V7Q0 0 7 0H54L48 6H6V48Z" fill="#CDEBDD"/><rect x="6" y="6" width="42" height="42" rx="3" fill="#8CC7B5"/>'
+      : `<rect width="54" height="54" fill="${SAND}" stroke="#D3B981"/>`
+  }${inner}</g>`;
+const numeral = (n: number, fill: string) =>
+  `<text x="27" y="40" text-anchor="middle" font-size="35" fill="${fill}">${n}</text>`;
+const flagged = '<use href="#field-flag" x="27" y="27"/>';
+const before = tile(0, 'shut') + tile(54, 'open', numeral(1, '#1C6A73')) + tile(108, 'shut', flagged);
+const after = tile(0, 'open', numeral(2, '#B83D31')) + tile(54, 'open', numeral(1, '#1C6A73')) + tile(108, 'shut', flagged);
+---
+
+<Base
+  title="Minesweeper: play free in three sizes | Gaming Treasure"
+  description="Play Minesweeper free in your browser, on a phone or a computer. Three field sizes, a first dig that is always safe, and a saved game to come back to. No ads and no sign-up."
+>
+  <TableArt more={ART} />
+  <noscript><p class="no-script">Minesweeper needs JavaScript. Turn it on in your browser to play.</p></noscript>
+  <!-- The size this visitor will see, before the game's own script has loaded, so that nothing jumps. -->
+  <script is:inline>
+    {
+      const read = (key) => {
+        try {
+          return JSON.parse(localStorage.getItem(key));
+        } catch {
+          return null;
+        }
+      };
+      const size = read('gt:game:minesweeper')?.data?.size ?? read('gt:setting:minesweeper:size');
+      if (size === 'medium' || size === 'large') document.documentElement.dataset.size = size;
+    }
+  </script>
+  <Table client:load />
+
+  <div class="guide">
+    <section aria-labelledby="rules">
+      <h2 id="rules">How to play</h2>
+      <p>
+        Mines are buried somewhere in the field. Dig up every cell that has no mine and you win. Dig up a
+        mine and the game is over.
+      </p>
+      <ul>
+        <li>Your first dig is always safe, and so are the cells around it.</li>
+        <li>A number says how many of the cells touching it, corners included, hide a mine.</li>
+        <li>A cell with no mine near it is blank, and the cells around it open by themselves.</li>
+        <li>Put a flag where you are sure there is a mine. A flagged cell can't be dug by accident. You can win without using any flags.</li>
+        <li>Mines left is the number of mines less the flags you have placed, right or wrong.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="moves">
+      <h2 id="moves">Digging and flagging</h2>
+      <p>
+        <strong>On a phone or tablet,</strong> tap to dig, and hold your finger on a cell to flag it. Or
+        switch to Flag, and every tap places or removes a flag. A field that is wider than your screen
+        moves when you swipe it sideways.
+      </p>
+      <p><strong>With a mouse,</strong> click to dig and right-click to flag.</p>
+      <p>
+        <strong>On a keyboard,</strong> move with the arrow keys. Press Enter, Space or D to dig, and F
+        to flag.
+      </p>
+      <div class="around">
+        <svg viewBox="-3 -3 168 60" aria-hidden="true" set:html={before} />
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H19M13 6L19 12L13 18" /></svg>
+        <svg viewBox="-3 -3 168 60" aria-hidden="true" set:html={after} />
+      </div>
+      <p>
+        <strong>A quicker way:</strong> when a number has as many flags around it as it says, dig on the
+        number to open the rest of its neighbours. If a flag is wrong, that can set off a mine.
+      </p>
+    </section>
+
+    <section class="questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <h3>Do I ever have to guess?</h3>
+        <p>
+          Sometimes. The mines are placed at random, so a field can end in a spot where the numbers can't
+          tell you which cell is safe. It happens more on the large field.
+        </p>
+      </div>
+      <div>
+        <h3>How do I change the size?</h3>
+        <p>
+          Press Size under the field, or Settings. If you haven't started, the field changes at once. If
+          you are in the middle of a game, you can finish it first or start the new size right away.
+        </p>
+      </div>
+      <div>
+        <h3>Is my game saved?</h3>
+        <p>
+          Yes, after every move, in this browser on this device. There is no Undo, because taking back a
+          mine would give its place away. Clearing your browser's data or using a private window means the
+          game won't be kept.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .around {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1.4rem 0 1rem;
+  }
+  .around svg {
+    width: 9rem;
+  }
+  .around .arrow {
+    width: 1.6rem;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

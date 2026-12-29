@@ -1,0 +1,190 @@
+:root {
+  --lagoon: #0e3b43;
+  --lagoon-deep: #092b32;
+  --lagoon-light: #1a525b;
+  --seaglass: #8cc7b5;
+  --mist: #bcdcd1;
+  --sand: #f6e7c8;
+  --coral: #e8604c;
+  --gold: #f2b632;
+  --gold-edge: #a8690a;
+  --ink: #0b2a31;
+
+  --display: 'Caprasimo', Georgia, serif;
+  --body: 'Atkinson Hyperlegible', Verdana, sans-serif;
+
+  --page: 80rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--lagoon-deep);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  background: var(--lagoon);
+  color: var(--sand);
+  font: 1.0625rem/1.55 var(--body);
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  text-wrap: balance;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(2.9rem, 7vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+h2 {
+  margin: 0 0 1.1rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+/* Not `svg text`: a drawing repeated with <use> does not count as being inside its svg. */
+text {
+  font-family: var(--display);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 1.6rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font: 700 1.125rem/1 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.gold {
+  background: var(--gold);
+  box-shadow: 0 5px 0 var(--gold-edge);
+  color: var(--ink);
+}
+.button.gold:hover {
+  background: #ffc94f;
+}
+.button.gold:active {
+  box-shadow: 0 1px 0 var(--gold-edge);
+  transform: translateY(4px);
+}
+.button.plain {
+  border: 2px dashed var(--sand);
+  background: var(--lagoon);
+  color: var(--sand);
+}
+.button.plain:hover {
+  background: var(--lagoon-light);
+}
+.button:focus-visible {
+  border-radius: 12px;
+  outline-color: var(--sand);
+}
+
+/* The chart with words on open water: the homepage and the 404 page. */
+.voyage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: clamp(35rem, 44vw, 48rem);
+  overflow: hidden;
+}
+.voyage-map {
+  position: absolute;
+  inset: 0;
+}
+.voyage-words {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 3.5rem var(--gutter) 0;
+}
+.voyage-words > * {
+  max-width: 36rem;
+}
+.voyage-words p {
+  margin: 1.4rem 0 2rem;
+  font-size: 1.3rem;
+}
+.voyage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Below this the trail would run under the words, so the chart moves beneath them. */
+@media (max-width: 76rem) {
+  .voyage {
+    display: block;
+    height: auto;
+  }
+  .voyage-map {
+    position: relative;
+    height: clamp(19.5rem, 56vw, 30rem);
+    margin-top: 0.5rem;
+    mask-image: linear-gradient(transparent, #000 4.5rem);
+  }
+  .voyage-words {
+    padding-top: 4.9rem;
+  }
+  .voyage-words p {
+    margin: 0.8rem 0 1.2rem;
+    font-size: 1.125rem;
+  }
+}
+/* A tablet has the height to set the heading clear of the site's name. */
+@media (min-width: 40.01rem) and (max-width: 76rem) {
+  .voyage-words {
+    padding-top: 7rem;
+  }
+}
+@media (max-width: 40rem) {
+  .voyage-actions {
+    gap: 0.75rem;
+  }
+  .button {
+    min-height: 50px;
+    padding-inline: 1rem;
+    font-size: 1.0625rem;
+  }
+  .voyage-actions .button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,95 @@
+---
+import { COFFEE_CUP } from '../art/coffee';
+import { COFFEE } from '../lib/site';
+
+interface Props {
+  place: 'header' | 'footer';
+}
+const { place } = Astro.props;
+---
+
+{
+  COFFEE && (
+    // It opens CoffeePopup.astro.
+    <button type="button" class={place} data-coffee-open aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" set:html={COFFEE_CUP} />
+      {place === 'header' ? (
+        <>
+          <span class="long">Buy me a coffee</span>
+          <span class="short" aria-hidden="true">Coffee</span>
+        </>
+      ) : (
+        <span>Buy me a coffee</span>
+      )}
+    </button>
+  )
+}
+
+<style>
+  button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .header {
+    padding: 0 1rem 0 0.8rem;
+    border: 1px solid var(--gold-edge);
+    border-radius: 12px;
+    /* Solid, because on a wide homepage it lies over the map. */
+    background: var(--lagoon-deep);
+    color: var(--sand);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .header:hover {
+    border-color: var(--gold);
+    background: var(--lagoon-light);
+  }
+  .header:focus-visible {
+    border-radius: 12px;
+  }
+  .footer {
+    color: var(--gold);
+    text-decoration: underline;
+  }
+  .short {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .header {
+      gap: 0.35rem;
+      padding: 0 0.7rem 0 0.55rem;
+      font-size: 0.9375rem;
+    }
+    /* Still read out in full. */
+    .long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .short {
+      display: inline;
+    }
+  }
+  /* On the narrowest phones the cup stands alone, so the site's name stays on one line. */
+  @media (max-width: 22rem) {
+    .header {
+      justify-content: center;
+      min-width: 44px;
+      padding: 0 0.5rem;
+    }
+    .short {
+      display: none;
+    }
+  }
+</style>

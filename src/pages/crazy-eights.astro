@@ -1,0 +1,103 @@
+---
+import { card } from '../art/shapes';
+import Table from '../games/crazy-eights/Table';
+import Base from '../layouts/Base.astro';
+import TableArt from '../table/TableArt.astro';
+import '../table/guide.css';
+
+// Where the stock was, once every card has been drawn.
+const MARKS =
+  '<g id="mark-empty"><rect x="-48.5" y="-68.5" width="97" height="137" rx="8" fill="#06222A" fill-opacity=".22" stroke="#8CC7B5" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="9 7"/><path d="M-15-16C-4-4 5 5 16 15M15-16C5-6-5 5-15 17" fill="none" stroke="#8CC7B5" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/></g>';
+
+const at = (x: number) => ({ x, y: 76 });
+const sameSuit = card(at(56), '9', 'spade') + card(at(176), '4', 'spade');
+const sameRank = card(at(56), '9', 'spade') + card(at(176), '9', 'heart');
+const eight = card(at(56), '9', 'spade') + card(at(176), '8', 'diamond');
+---
+
+<Base
+  title="Crazy Eights: play free against bots | Gaming Treasure"
+  description="Play Crazy Eights free in your browser against one, two or three bots. Match the suit or the number, and use an eight to change suit. No ads and no sign-up."
+>
+  <TableArt cards more={MARKS} />
+  <noscript><p class="no-script">Crazy Eights needs JavaScript. Turn it on in your browser to play.</p></noscript>
+  <Table client:load />
+
+  <div class="guide">
+    <section class="how" aria-labelledby="rules">
+      <h2 id="rules">How to play</h2>
+      <p>Be the first to get rid of all your cards. You start, then each player takes a turn.</p>
+      <ul>
+        <li>Play one card that matches the top of the pile, by suit or by rank.</li>
+        <li>An eight can be played on anything. When you play one, you choose the suit that comes next.</li>
+        <li>If nothing in your hand matches, draw from the stock until something does. If you can play, you must.</li>
+        <li>When the stock runs out, the pile is shuffled to make a new one. That happens once in a game.</li>
+        <li>If you cannot play and there is nothing left to draw, you pass.</li>
+        <li>If everyone passes in turn, the lightest hand wins. An eight weighs 50 points, a jack, queen or king 10, an ace 1 and any other card its number.</li>
+      </ul>
+      <h3>Playing your cards</h3>
+      <p>
+        On your turn, the cards you can play stand up with a gold frame. Tap one to play it. On a
+        keyboard, use Tab or the left and right arrows to reach a card, Enter or Space to play it, and
+        Escape to take back an eight before you choose its suit.
+      </p>
+    </section>
+
+    <section class="matches" aria-labelledby="matches">
+      <h2 id="matches">What matches</h2>
+      <div>
+        <svg viewBox="0 0 232 154" aria-hidden="true" set:html={sameSuit} />
+        <p><strong>The same suit.</strong> Any spade can go on the 9 of spades.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 232 154" aria-hidden="true" set:html={sameRank} />
+        <p><strong>The same rank.</strong> So can any other 9, and its suit is then the one to match.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 232 154" aria-hidden="true" set:html={eight} />
+        <p><strong>An eight.</strong> It goes on anything, and you choose the next suit. Try to choose one you hold plenty of.</p>
+      </div>
+    </section>
+
+    <section class="questions" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <h3>How many can play?</h3>
+        <p>
+          You and one, two or three bots. Choose in Settings, and your next game starts with
+          that many. Against one bot you each get seven cards, otherwise five.
+        </p>
+      </div>
+      <div>
+        <h3>Can the bots see my cards?</h3>
+        <p>
+          No. They know what you would know in their seat: their own cards, the pile, the suit to
+          match and how many cards everyone holds.
+        </p>
+      </div>
+      <div>
+        <h3>Is my game saved?</h3>
+        <p>
+          Yes, after every move, in this browser on this device. Come back later and it will be waiting.
+          Clearing your browser's data or using a private window means it won't be kept.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .matches div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1.1rem;
+    align-items: center;
+    margin-bottom: 1.4rem;
+  }
+  .matches div p {
+    margin: 0;
+  }
+  .matches svg {
+    width: 100%;
+  }
+</style>

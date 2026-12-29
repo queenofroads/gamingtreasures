@@ -1,0 +1,17 @@
+---
+import MapScene from '../components/MapScene.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found: Gaming Treasure" description="There is no page at this address.">
+  <section class="voyage">
+    <div class="voyage-words">
+      <h1>Nothing buried here.</h1>
+      <p>There is no page at this address.</p>
+      <div class="voyage-actions">
+        <a class="button gold" href="/#games">Back to the games</a>
+      </div>
+    </div>
+    <div class="voyage-map"><MapScene found={false} /></div>
+  </section>
+</Base>

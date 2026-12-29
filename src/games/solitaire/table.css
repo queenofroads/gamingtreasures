@@ -1,0 +1,104 @@
+.solitaire {
+  /* What stands above the table on screen: the site's name and the bar. */
+  --above: 8.4rem;
+  --gap: 1rem;
+  /*
+   * The table is sized from the screen: seven columns across, and short enough
+   * that the piles and a usual game fit below the bar.
+   */
+  --card-width: max(2.7rem, min((100cqw - 2 * var(--edge) - 6 * var(--gap)) / 7, 12.3svh, 7.2rem));
+  --row-gap: calc(var(--card-width) * 0.2);
+  /* Height left for the columns, never less than a long run needs to stay readable. */
+  --room: max(
+    calc(100svh - var(--above) - var(--card-height) - var(--row-gap) - 1rem),
+    calc(var(--card-height) * 3)
+  );
+  /* The bar's words line up with the outer cards. */
+  --board-width: calc(7 * var(--card-width) + 6 * var(--gap));
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(7, var(--card-width));
+  grid-template-rows: var(--card-height) minmax(var(--room), auto);
+  gap: var(--row-gap) var(--gap);
+  justify-content: center;
+  padding: 0.75rem var(--edge) 0.25rem;
+}
+
+.stock {
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--card-width) * 0.09);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stock svg {
+  display: block;
+  width: 100%;
+  height: var(--card-height);
+  border-radius: calc(var(--card-width) * 0.09);
+}
+/* The edges of the cards beneath */
+.stock:not([data-stock='0']) svg {
+  box-shadow: 0 2px 0 -1px #e3d3b0, 0 4px 0 -1px #0b2a31, 0 5px 0 -1px #e3d3b0, 0 7px 8px rgb(4 26 32 / 0.5);
+}
+.stock:active svg {
+  transform: translateY(1px);
+}
+.waste {
+  grid-column: 2 / span 2;
+  margin-right: calc(var(--card-width) * 0.1);
+}
+.waste + .pile {
+  grid-column: 4;
+}
+
+/* Column steps shrink together once a column would run off the screen. */
+.column {
+  --down-step: calc(var(--card-height) * clamp(0.05, 0.16 - var(--up) * 0.008, 0.12));
+  --up-step: clamp(
+    var(--card-height) * var(--least),
+    (var(--room) - var(--card-height) - var(--down) * var(--down-step)) / max(var(--up) - 1, 1),
+    var(--card-height) * var(--most)
+  );
+  --least: 0.165;
+  --most: 0.27;
+  min-height: calc(
+    var(--down) * var(--down-step) + (var(--up) - 1) * var(--up-step) + var(--card-height)
+  );
+}
+
+/* By the time every card is face up the stock is used up, so its place is free. */
+.finish {
+  position: absolute;
+  z-index: 5;
+  top: calc(0.75rem + (var(--card-height) - var(--tall)) / 2);
+  left: calc(50% - 3.5 * var(--card-width) - 3 * var(--gap));
+  --tall: min(var(--card-height) - 5px, 4.25rem);
+  width: calc(2.6 * var(--card-width) + 2 * var(--gap));
+  height: var(--tall);
+  min-height: 0;
+  font-size: 1.25rem;
+}
+.board:has(.finish) .stock,
+.board[data-won='true'] .stock {
+  opacity: 0;
+}
+
+@media (max-width: 40rem) {
+  .solitaire {
+    --above: 7.3rem;
+    --gap: 4px;
+  }
+}
+
+/* The small card faces need a deeper strip to show their rank. */
+@media (max-width: 40rem), (max-height: 34rem) {
+  .column {
+    --least: 0.3;
+    --most: 0.42;
+    --down-step: calc(var(--card-height) * 0.16);
+  }
+}
